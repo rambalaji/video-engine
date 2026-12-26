@@ -25,6 +25,14 @@ async function verify(file, expected, kind, digest) {
   if (actual !== expected) throw new RenderError(`${file}: ${kind} ${actual}, expected ${expected}`);
 }
 
+/** Throws unless `file` holds the pinned bytes of the model file called `name`. */
+export async function verifyModelFile(file, name, pins = PINS) {
+  if (name === pins.model.file) return verify(file, pins.model.sha256, 'sha256', sha256);
+  const blob = pins.blobs?.[name];
+  if (!blob) throw new RenderError(`${file} is not pinned`);
+  return verify(file, blob, 'git blob', gitBlob);
+}
+
 /** modelsDir holds <PINS.id>/<PINS.files>, downloaded at PINS.revision; nothing is fetched here. */
 export function createKokoroSynth({ modelsDir = here('../models'), voicesDir = here('../node_modules/kokoro-js/voices'), pins = PINS } = {}) {
   let loading;
@@ -42,25 +50,22 @@ export function createKokoroSynth({ modelsDir = here('../models'), voicesDir = h
     return KokoroTTS.from_pretrained(pins.id, { dtype: pins.dtype, device: pins.device });
   }
 
-  async function check(file, expected, kind = 'sha256', digest = sha256) {
+  async function once(file, run) {
     if (verified.has(file)) return;
-    await verify(file, expected, kind, digest);
+    await run();
     verified.add(file);
   }
 
-  async function checkOtherModelFiles() {
-    for (const name of pins.files.filter((entry) => entry !== pins.model.file)) {
-      const file = path.join(modelsDir, pins.id, name);
-      const blob = pins.blobs?.[name];
-      if (!blob) throw new RenderError(`${file} is not pinned`);
-      await check(file, blob, 'git blob', gitBlob);
-    }
-  }
+  const checkModel = (name) => {
+    const file = path.join(modelsDir, pins.id, name);
+    return once(file, () => verifyModelFile(file, name, pins));
+  };
 
   return async (text, { voice, speed }) => {
-    await check(path.join(modelsDir, pins.id, pins.model.file), pins.model.sha256);
-    await check(path.join(voicesDir, `${voice}.bin`), pins.voices[voice]);
-    await checkOtherModelFiles();
+    await checkModel(pins.model.file);
+    const voiceFile = path.join(voicesDir, `${voice}.bin`);
+    await once(voiceFile, () => verify(voiceFile, pins.voices[voice], 'sha256', sha256));
+    for (const name of pins.files.filter((entry) => entry !== pins.model.file)) await checkModel(name);
     loading ??= load();
     const audio = await (await loading).generate(text, { voice, speed });
     return { samples: audio.audio, rate: audio.sampling_rate };

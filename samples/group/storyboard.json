@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "theme": {
+    "wordmark": "Sample Co",
+    "voice": {
+      "name": "af_heart",
+      "pitch": 0
+    },
+    "tokens": {
+      "canvas": "#0B1220",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#B8C2D6",
+      "accentGreen": "#3DDC97",
+      "accentBlue": "#4DA3FF",
+      "accentYellow": "#FFD166",
+      "ambientGreen": "rgba(61,220,151,0.18)",
+      "ambientBlue": "rgba(77,163,255,0.18)",
+      "radiusFull": "999px"
+    }
+  },
+  "chip": "Sample only",
+  "scenes": [
+    {
+      "type": "group",
+      "role": "hook",
+      "headline": "Where did the picnic go?",
+      "body": "Six friends, one rainy day.",
+      "narration": "Six friends planned a picnic, and then it rained."
+    },
+    {
+      "type": "group",
+      "role": "ache",
+      "headline": "Nobody packed a plan B",
+      "body": "The basket waits by the door.",
+      "narration": "Nobody had a second plan, so the basket sat by the door."
+    },
+    {
+      "type": "group",
+      "role": "reveal",
+      "headline": "Picnic on the floor",
+      "body": "A blanket, a window, the same sandwiches.",
+      "narration": "So they laid the blanket on the floor, right under the window."
+    },
+    {
+      "type": "group",
+      "role": "close",
+      "headline": "Same food, drier socks",
+      "body": "Every word here is invented.",
+      "narration": "Same sandwiches, much drier socks."
+    }
+  ]
+}
