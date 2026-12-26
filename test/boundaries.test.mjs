@@ -18,7 +18,7 @@ const read = (file) => readFileSync(join(ROOT, file), 'utf8');
 
 /** Everything that would be published: not dependencies, not downloaded models, not git's own store. */
 const trackedTextFiles = () => files
-  .filter((parts) => !['models', '.git'].includes(parts[0]))
+  .filter((parts) => !['models', '.git', '.superpowers'].includes(parts[0]))
   .map((parts) => parts.join('/'));
 
 /** The hashes of the listed names found in text. Hyphens and underscores do not split a name. */

@@ -107,3 +107,69 @@ test('spoken lines skip silent scenes and keep their place', () => {
   const story = { scenes: [{ narration: '' }, { narration: 'Hello' }] };
   assert.deepEqual(spokenLines(story), [{ index: 1, text: 'Hello' }]);
 });
+
+const EXAMPLE = {
+  groups: ['Rent', 'Power', 'Phone'].map((label, i) => ({
+    label, count: '3 payments', name: label, amount: ['$1,450', '$120', '$45'][i],
+  })),
+  tags: ['Birthday', 'Holiday'],
+  badge: 'Coming soon',
+};
+const CARDS = { logo: 'logo.png', endLine: 'See the sample.' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const DIAGRAM_SCENE = { ...SCENE, type: 'group', diagram: 'pile' };
+
+async function writeWithLogo(story, logo = PNG) {
+  const dir = await writeStory(story);
+  await writeFile(path.join(dir, 'logo.png'), logo);
+  return dir;
+}
+
+const refuses = (dir, message) => assert.rejects(loadStoryboard(dir), { name: 'RenderError', message });
+const groups = (changes) => ({ ...GOOD, example: { ...EXAMPLE, ...changes } });
+
+test('accepts example, diagram and cards', async () => {
+  const story = { ...GOOD, example: EXAMPLE, cards: CARDS, scenes: [DIAGRAM_SCENE] };
+  assert.deepEqual(await loadStoryboard(await writeWithLogo(story)), story);
+});
+
+test('refuses a bad example', async () => {
+  const [first, ...rest] = EXAMPLE.groups;
+  const cases = [
+    [{ groups: rest }, /example\.groups/],
+    [{ groups: [...EXAMPLE.groups, first] }, /example\.groups/],
+    [{ groups: [{ ...first, total: '$1' }, ...rest] }, /unknown field/],
+    [{ groups: [{ ...first, label: '' }, ...rest] }, /is empty/],
+    [{ groups: [{ ...first, amount: '{{amount}}' }, ...rest] }, /unfilled placeholder/],
+    [{ tags: [] }, /example\.tags/],
+    [{ tags: ['a', 'b', 'c', 'd'] }, /example\.tags/],
+    [{ badge: undefined }, /badge/],
+  ];
+  for (const [changes, message] of cases) await refuses(await writeStory(groups(changes)), message);
+});
+
+test('refuses a bad diagram', async () => {
+  const stories = [
+    { ...GOOD, scenes: [DIAGRAM_SCENE] },
+    { ...GOOD, example: EXAMPLE, scenes: [{ ...SCENE, type: 'group', diagram: 'spin' }] },
+    { ...GOOD, example: EXAMPLE, scenes: [{ ...SCENE, diagram: 'pile' }] },
+  ];
+  for (const story of stories) await refuses(await writeStory(story), /diagram/);
+});
+
+test('refuses a bad cards block', async () => {
+  const bad = [
+    [{ ...CARDS, extra: 'x' }, /cards has an unknown field/],
+    [{ endLine: 'x' }, /cards is missing "logo"/],
+    [{ logo: 'logo.png' }, /cards is missing "endLine"/],
+    [{ ...CARDS, endLine: '' }, /cards\.endLine is empty/],
+    [{ ...CARDS, endLine: '{{line}}' }, /cards\.endLine has an unfilled placeholder/],
+    [{ ...CARDS, logo: 'missing.png' }, /cards\.logo/],
+    [{ ...CARDS, logo: '../logo.png' }, /cards\.logo/],
+  ];
+  for (const [cards, message] of bad) await refuses(await writeWithLogo({ ...GOOD, cards }), message);
+  await refuses(await writeWithLogo({ ...GOOD, cards: CARDS }, 'not a png'), /cards\.logo/);
+  const linked = await writeWithLogo({ ...GOOD, cards: { ...CARDS, logo: 'link.png' } });
+  await symlink(path.join(linked, 'logo.png'), path.join(linked, 'link.png'));
+  await refuses(linked, /cards\.logo/);
+});
