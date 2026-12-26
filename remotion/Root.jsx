@@ -21,7 +21,7 @@ const Video = ({ plan, mascot, audio }) => (
         {audio[index] ? <Audio src={staticFile(audio[index])} /> : null}
       </Sequence>
     ))}
-    <Mascot mascot={mascot} scenes={plan.scenes} tokens={plan.theme.tokens} />
+    {mascot ? <Mascot mascot={mascot} scenes={plan.scenes} tokens={plan.theme.tokens} /> : null}
   </AbsoluteFill>
 );
 
