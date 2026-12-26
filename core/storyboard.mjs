@@ -9,6 +9,9 @@ const TOKENS = [
 ];
 const TYPES = ['card', 'group'];
 const GROUP_ROLES = ROLES.filter((role) => role !== 'proof');
+// Tokens are written into CSS, so each is matched whole against what it may be.
+const COLOUR = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i;
+const LENGTH = /^\d+(\.\d+)?(px|%)$/;
 const MASCOT_NAME = /^[a-z0-9][a-z0-9_-]*$/;
 
 function check(ok, message) {
@@ -47,11 +50,12 @@ export async function loadStoryboard(dir) {
   text(board.theme.wordmark, 'theme.wordmark');
   keys(board.theme.voice, 'theme.voice', ['name', 'pitch']);
   text(board.theme.voice.name, 'theme.voice.name');
-  check(Number.isFinite(board.theme.voice.pitch) && board.theme.voice.pitch > 0, 'theme.voice.pitch must be a positive number');
+  check(Number.isFinite(board.theme.voice.pitch), 'theme.voice.pitch must be a number');
   keys(board.theme.tokens, 'theme.tokens', TOKENS);
   for (const token of TOKENS) {
     text(board.theme.tokens[token], `theme.tokens.${token}`);
-    check(!/url\(/i.test(board.theme.tokens[token]), `theme.tokens.${token} may not load a file`);
+    const [shape, wanted] = token === 'radiusFull' ? [LENGTH, 'a length in px or %'] : [COLOUR, 'a hex or rgb() colour'];
+    check(shape.test(board.theme.tokens[token]), `theme.tokens.${token} must be ${wanted}`);
   }
 
   if (board.chip !== undefined) text(board.chip, 'chip');

@@ -66,6 +66,28 @@ for (const [name, story] of Object.entries(BAD)) {
   });
 }
 
+// Tokens are written into CSS, so only plain colours and lengths get through.
+for (const [name, token, value] of [
+  ['an image-set', 'canvas', 'image-set("https://example.com/a.png" 1x)'],
+  ['an escaped url', 'canvas', 'u\\72l(https://example.com/a.png)'],
+  ['a gradient breakout', 'ambientGreen', 'red, transparent), linear-gradient(red'],
+  ['a trailing declaration', 'canvas', '#000000; color: red'],
+  ['a radius that is not a length', 'radiusFull', 'calc(1px)'],
+]) {
+  test(`rejects ${name}`, async () => {
+    const story = theme({ tokens: { ...TOKENS, [token]: value } });
+    await assert.rejects(loadStoryboard(writeStory(story)), RenderError);
+  });
+}
+
+// The pitch is in semitones: zero is the voice as it is, below zero is lower.
+for (const pitch of [0, -2]) {
+  test(`accepts a pitch of ${pitch}`, async () => {
+    const story = theme({ voice: { name: 'af_heart', pitch } });
+    assert.equal((await loadStoryboard(writeStory(story))).theme.voice.pitch, pitch);
+  });
+}
+
 test('rejects text that is not JSON', async () => {
   await assert.rejects(loadStoryboard(await write('{nope')), RenderError);
 });
