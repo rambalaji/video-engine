@@ -68,3 +68,12 @@ test('the action job proves a browser planted in the calling folder is ignored',
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(job, /test ! -e "\$RUNNER_TEMP\/planted-ran"/);
 });
+
+test('the action job checks the files a caller downloads', async () => {
+  const job = (await read('.github/workflows/test.yml')).split('\n  action:\n')[1];
+  const order = ['uses: ./engine\n', 'uses: actions/download-artifact@', 'name: the download is a tall video with its meta']
+    .map((part) => job.indexOf(part));
+  assert.ok(order.every((at) => at >= 0), `missing step: ${order}`);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(job, /ffprobe/);
+});
