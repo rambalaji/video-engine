@@ -26,6 +26,8 @@ for (const [name, text] of Object.entries({
   'a bad id': JSON.stringify({ ...GOOD, id: 'A/1' }),
   'a number for the description': JSON.stringify({ ...GOOD, description: 1 }),
   'a list': '[]',
+  'a placeholder in the title': JSON.stringify({ ...GOOD, title: 'About {{name}}' }),
+  'a placeholder in the description': JSON.stringify({ ...GOOD, description: '{{text}}' }),
   'broken JSON': '{',
 })) {
   test(`rejects ${name}`, () => assert.rejects(loadMeta(write(text)), RenderError));

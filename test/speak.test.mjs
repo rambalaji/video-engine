@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 import { RenderError } from '../core/draft.mjs';
 import { speak } from '../speak/index.mjs';
-import { createKokoroSynth, PINS } from '../speak/kokoro.mjs';
+import { createKokoroSynth, PINS, refuseTruncation } from '../speak/kokoro.mjs';
 
 const RATE = 24000;
 const VOICE = { name: 'af_heart', pitch: 0 };
@@ -119,4 +119,24 @@ test('a file in the library cache is never loaded in place of a verified one', a
   // the fake model cannot load; by then the synth has set the library up
   await assert.rejects(createKokoroSynth({ modelsDir, voicesDir, pins })('hi', { voice: 'af_heart', speed: 1 }));
   assert.equal((await AutoConfig.from_pretrained(PINS.id)).model_type, 'style_text_to_speech_2');
+});
+
+const fakeTts = (tokens, seen = []) => ({
+  tokenizer: (text, options) => {
+    seen.push(options);
+    return { input_ids: { dims: [1, tokens] } };
+  },
+});
+
+test('narration too long for the model is refused instead of being cut short', () => {
+  const seen = [];
+  const tts = refuseTruncation(fakeTts(512, seen));
+  assert.throws(() => tts.tokenizer('long', { truncation: true }),
+    (error) => error instanceof RenderError && /too long/.test(error.message));
+  assert.deepEqual(seen, [{ truncation: false }]);
+});
+
+test('narration at the model limit is kept', () => {
+  const tts = refuseTruncation(fakeTts(511));
+  assert.deepEqual(tts.tokenizer('long', { truncation: true }).input_ids.dims, [1, 511]);
 });

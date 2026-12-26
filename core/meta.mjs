@@ -27,5 +27,6 @@ export async function loadMeta(dir) {
     `must hold exactly the text fields ${KEYS.join(', ')}`);
   check(ID.test(meta.id), 'id must be lower-case letters, digits and hyphens');
   check(meta.title.trim() !== '', 'title is empty');
+  check(![meta.title, meta.description].some((text) => /\{\{|\}\}/.test(text)), 'holds an unfilled {{placeholder}}');
   return meta;
 }

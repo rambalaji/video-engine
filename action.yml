@@ -13,14 +13,18 @@ runs:
     - run: npm ci
       shell: bash
       working-directory: ${{ github.action_path }}
+      env:
+        ONNXRUNTIME_NODE_INSTALL_CUDA: skip
     - run: node "$GITHUB_ACTION_PATH/speak/fetch-model.mjs"
       shell: bash
     - id: render
       run: |
+        case "$VIDEO_DIR" in /*) ;; *) VIDEO_DIR="$GITHUB_WORKSPACE/$VIDEO_DIR" ;; esac
         out="$(mktemp -d "$RUNNER_TEMP/video.XXXXXX")"
         node "$GITHUB_ACTION_PATH/cli.mjs" "$VIDEO_DIR" "$out"
         echo "out=$out" >> "$GITHUB_OUTPUT"
       shell: bash
+      working-directory: ${{ github.action_path }}
       env:
         VIDEO_DIR: ${{ inputs.dir }}
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

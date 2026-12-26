@@ -37,3 +37,22 @@ test('no input is pasted into a shell script', async () => {
   assert.ok(scripts.length);
   for (const script of scripts) assert.doesNotMatch(script, /\$\{\{/);
 });
+
+test('every dependency install skips the graphics-card download', async () => {
+  for (const file of FILES) {
+    const steps = (await read(file)).split(/\n(?= +- )/).filter((step) => /run: npm ci/.test(step));
+    assert.ok(steps.length > 0, file);
+    for (const step of steps) assert.match(step, /ONNXRUNTIME_NODE_INSTALL_CUDA: skip/, file);
+  }
+});
+
+test('the render step runs outside the calling repository and still finds its folder', async () => {
+  const step = (await read('action.yml')).split(/\n(?= +- )/).find((part) => part.includes('id: render'));
+  assert.ok(step);
+  assert.match(step, /working-directory: \$\{\{ github\.action_path \}\}/);
+  assert.match(step, /VIDEO_DIR="\$GITHUB_WORKSPACE\/\$VIDEO_DIR"/);
+});
+
+test('the test job installs the video tools the tests call', async () => {
+  assert.match(await read('.github/workflows/test.yml'), /apt-get install -y ffmpeg[\s\S]*run: npm test/);
+});

@@ -10,6 +10,23 @@ const here = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
 export const PINS = Object.freeze(JSON.parse(await readFile(here('./model.json'), 'utf8')));
 
+/** The voice model reads this many tokens and silently drops the rest. */
+const MAX_SPEECH_TOKENS = 509;
+/** The tokenizer adds a start and an end token around the text. */
+const EDGE_TOKENS = 2;
+
+export function refuseTruncation(tts) {
+  const tokenize = tts.tokenizer;
+  tts.tokenizer = (text, options) => {
+    const encoded = tokenize(text, { ...options, truncation: false });
+    if (encoded.input_ids.dims.at(-1) - EDGE_TOKENS > MAX_SPEECH_TOKENS) {
+      throw new RenderError('a narration is too long for the voice model; split it into two scenes');
+    }
+    return encoded;
+  };
+  return tts;
+}
+
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 /** Git's object id, which the model repo publishes at a revision for files it does not keep in LFS. */
 const gitBlob = (bytes) => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
@@ -47,7 +64,7 @@ export function createKokoroSynth({ modelsDir = here('../models'), voicesDir = h
     env.useFSCache = false;
     env.useBrowserCache = false;
     env.useCustomCache = false;
-    return KokoroTTS.from_pretrained(pins.id, { dtype: pins.dtype, device: pins.device });
+    return refuseTruncation(await KokoroTTS.from_pretrained(pins.id, { dtype: pins.dtype, device: pins.device }));
   }
 
   async function once(file, run) {

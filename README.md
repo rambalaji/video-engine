@@ -39,13 +39,33 @@ Symlinks are refused.
 |---|---|
 | `version` | `1` |
 | `theme.wordmark` | Text shown as the maker's name |
-| `theme.voice` | `name`, one of `af_heart`, `am_michael`, `bf_emma`; `pitch`, a number |
+| `theme.voice` | `name`, one of `af_heart`, `am_michael`, `bf_emma`; `pitch`, a number of semitones (`0` leaves the voice as it is) |
 | `theme.tokens` | `canvas`, `textPrimary`, `textSecondary`, `accentGreen`, `accentBlue`, `accentYellow`, `ambientGreen`, `ambientBlue` (hex or `rgb()`/`rgba()`); `radiusFull` (px or %) |
-| `scenes[]` | `type` (`card` or `group`), `role`, `headline`, `body`, `narration`. All are required; `body` and `narration` may be empty |
+| `scenes[]` | `type` (`card` or `group`), `role` (`hook`, `ache`, `reveal`, `proof` or `close`), `headline`, `body`, `narration`. All are required; `body` and `narration` may be empty |
 | `chip` | Optional label; required when there is a group scene |
 | `mascot` | Optional name of a folder of mascot art inside this folder |
 
 A group scene cannot have the role `proof`. Text holding `{{` or `}}` is refused, and so is text that does not fit its box. `samples/` has two working folders.
+
+Limits, each refused with a message:
+
+- The video is at most 90 seconds.
+- A word in a narration is at most 42 characters.
+- A narration over 509 tokens of the voice model (counted after the text is turned into sounds) is refused; split it into two scenes.
+
+## Mascot art
+
+The mascot folder holds `mascot.json` and PNG files:
+
+```json
+{
+  "layers": { "<layer>": "<file>.png" },
+  "motion": { "bob_pixels": 10, "bob_seconds": 2, "tilt_degrees": 3, "squash": 0.03 },
+  "blink": { "every_seconds": 3, "seconds": 0.15 }
+}
+```
+
+Every layer is required: `body`, `eyelids`, `mouth-1`, `mouth-2`, `mouth-3`. Each file name is plain, with no folders in it. All numbers are zero or more; `bob_seconds` and `every_seconds` are above zero.
 
 ## Run it here
 

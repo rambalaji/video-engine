@@ -103,8 +103,8 @@ test('a storyboard folder with no mascot becomes video.mp4 and meta.json', () =>
 });
 
 test('a group storyboard with a mascot renders', async () => {
-  const headline = 'Recurring subscriptions quietly renew without warning';
-  const body = 'Streaming, cloud storage, gym memberships and software plans';
+  const headline = 'Several small files arrive in one shared folder without warning';
+  const body = 'Letters, forms, lists, notes and other papers from the whole week';
   const scenes = [
     scene('hook', { type: 'group', headline, body }), scene('ache', { type: 'group' }),
     scene('reveal', { type: 'group' }), scene('close', { type: 'group', body: '' }),
@@ -161,6 +161,16 @@ test('a missing mascot layer is named', async () => {
 
 test('text that overflows its box is refused', async () => {
   await refused(folder(story([scene('hook', { headline: 'far too many words '.repeat(60) })])), /overflows/);
+});
+
+test('a chip too long for its line is refused', async () => {
+  await refused(folder(story([scene('hook')], { chip: 'far too many words '.repeat(8) })), /chip text overflows/);
+});
+
+test('a wordmark too long for its line is refused', async () => {
+  const board = story([scene('hook')]);
+  board.theme.wordmark = 'far too many words '.repeat(8);
+  await refused(folder(board), /wordmark text overflows/);
 });
 
 test('a missing folder is refused', async () => {

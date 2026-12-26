@@ -57,13 +57,13 @@ export function Scene({ scene, theme, chip }) {
   const caption = scene.captions.find((item) => frame >= item.startFrame && frame < item.startFrame + item.frames);
   return (
     <AbsoluteFill style={{ padding: '270px 88px 672px', gap: 24, textAlign: 'center', boxSizing: 'border-box' }}>
-      <div style={{ height: 56, flexShrink: 0 }}>
+      <Fit name="chip" style={{ height: 56, flexShrink: 0 }}>
         {chip ? (
-          <span style={{ display: 'inline-block', padding: '10px 22px', borderRadius: tokens.radiusFull, background: 'rgba(255,255,255,.10)', border: '2px solid rgba(255,255,255,.28)', color: tokens.textPrimary, fontSize: 28, fontWeight: 700 }}>
+          <span style={{ display: 'inline-block', verticalAlign: 'top', lineHeight: '32px', padding: '10px 22px', borderRadius: tokens.radiusFull, background: 'rgba(255,255,255,.10)', border: '2px solid rgba(255,255,255,.28)', color: tokens.textPrimary, fontSize: 28, fontWeight: 700 }}>
             {chip}
           </span>
         ) : null}
-      </div>
+      </Fit>
       <Fit name={`${scene.role} frame`} style={{ flex: group ? '0 1 auto' : 1 }}>
         <div style={{ color: tokens.textPrimary, fontSize: group ? Math.min(headline, GROUP_HEADLINE_MAX) : headline, fontWeight: 800, lineHeight: 1.06, letterSpacing: '-.02em' }}>
           {scene.headline}
@@ -83,7 +83,9 @@ export function Scene({ scene, theme, chip }) {
       <Fit name="caption" style={{ height: 150, flexShrink: 0 }}>
         <Caption key={caption?.startFrame ?? 'none'} caption={caption} tokens={tokens} />
       </Fit>
-      <div style={{ height: 44, flexShrink: 0, color: tokens.accentGreen, fontSize: 34, fontWeight: 800 }}>{wordmark}</div>
+      <Fit name="wordmark" style={{ height: 44, flexShrink: 0, color: tokens.accentGreen, fontSize: 34, fontWeight: 800, lineHeight: '44px' }}>
+        {wordmark}
+      </Fit>
     </AbsoluteFill>
   );
 }

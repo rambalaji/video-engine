@@ -1,4 +1,4 @@
-/** The grouping diagram: files go in, charges drop out, charges gather into groups. Shapes only, no words. */
+/** The grouping diagram: files go in, items drop out, items gather into groups. Shapes only, no words. */
 import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 

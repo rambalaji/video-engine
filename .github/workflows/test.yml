@@ -12,7 +12,10 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 20
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm test
   action:
     runs-on: ubuntu-24.04
