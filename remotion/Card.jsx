@@ -10,7 +10,7 @@ const GROUP_DIAGRAM_MIN_HEIGHT = 240;
 const sizeFor = (sizes, text) => sizes.find(([length]) => text.length <= length)[1];
 
 /** Fails the render when the children do not fit: nothing is ever clipped or shrunk silently. */
-function Fit({ name, style, children }) {
+export function Fit({ name, style, children }) {
   const outer = useRef(null);
   const inner = useRef(null);
   const [handle] = useState(() => delayRender(`fit ${name}`));

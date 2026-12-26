@@ -30,7 +30,8 @@ export async function main(dir, outDir) {
     const audio = lines.length ? await speak(lines, storyboard.theme.voice, speech) : {};
     const plan = buildScenePlan(storyboard, audio);
     const mascotDir = storyboard.mascot ? path.join(dir, storyboard.mascot) : null;
-    const manifest = await render(plan, { mascotDir, audio }, outDir);
+    const logoFile = storyboard.cards ? path.join(dir, storyboard.cards.logo) : null;
+    const manifest = await render(plan, { mascotDir, logoFile, audio }, outDir);
     await writeFile(path.join(outDir, META), `${JSON.stringify(meta, null, 2)}\n`);
     return manifest;
   } catch (error) {

@@ -30,3 +30,29 @@ test('a headline too long for its box is refused', { skip }, async () => {
   writeFileSync(file, JSON.stringify(board));
   await assert.rejects(main(input, dir()), { name: 'RenderError', message: /overflows/ });
 });
+
+const rowsCopy = (edit = () => {}) => {
+  const input = dir();
+  cpSync(sample('rows'), input, { recursive: true });
+  const file = path.join(input, 'storyboard.json');
+  const board = JSON.parse(readFileSync(file, 'utf8'));
+  edit(board, input);
+  writeFileSync(file, JSON.stringify(board));
+  return input;
+};
+
+test('renders a corner logo and end card', { skip }, async () => {
+  const manifest = await main(sample('rows'), dir());
+  assert.equal(manifest.frames.at(-1), 'end');
+});
+
+test('renders a wide logo without stretching', { skip }, async () => {
+  const input = rowsCopy((board, folder) => cpSync(new URL('fixtures/wide-logo.png', import.meta.url), path.join(folder, board.cards.logo)));
+  const manifest = await main(input, dir());
+  assert.equal(manifest.frames.at(-1), 'end');
+});
+
+test('refuses an end line that does not fit', { skip }, async () => {
+  const input = rowsCopy((board) => { board.cards.endLine = 'word '.repeat(80); });
+  await assert.rejects(main(input, dir()), { name: 'RenderError', message: /overflows/ });
+});

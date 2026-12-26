@@ -22,6 +22,10 @@ async function stage(mascot, assets, work) {
   for (const file of Object.values(mascot?.layers ?? {})) {
     await copyFile(path.join(assets.mascotDir, file), path.join(publicDir, file));
   }
+  if (assets.logoFile) {
+    await mkdir(path.join(publicDir, 'logo'));
+    await copyFile(assets.logoFile, path.join(publicDir, 'logo', 'card.png'));
+  }
   const audio = {};
   for (const [index, { file }] of Object.entries(assets.audio)) {
     audio[index] = `speech-${index}.wav`;
