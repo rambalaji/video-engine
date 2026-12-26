@@ -1,0 +1,33 @@
+name: Render video
+description: Renders a storyboard folder into video.mp4 and meta.json and uploads them as the "video" artifact.
+inputs:
+  dir:
+    description: Folder holding storyboard.json and meta.json, relative to the workspace.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      with:
+        node-version: 20
+    - run: npm ci
+      shell: bash
+      working-directory: ${{ github.action_path }}
+    - run: node "$GITHUB_ACTION_PATH/speak/fetch-model.mjs"
+      shell: bash
+    - id: render
+      run: |
+        out="$(mktemp -d "$RUNNER_TEMP/video.XXXXXX")"
+        node "$GITHUB_ACTION_PATH/cli.mjs" "$VIDEO_DIR" "$out"
+        echo "out=$out" >> "$GITHUB_OUTPUT"
+      shell: bash
+      env:
+        VIDEO_DIR: ${{ inputs.dir }}
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: video
+        path: |
+          ${{ steps.render.outputs.out }}/video.mp4
+          ${{ steps.render.outputs.out }}/meta.json
+        retention-days: 90
+        if-no-files-found: error
