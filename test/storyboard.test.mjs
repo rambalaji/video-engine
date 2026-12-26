@@ -76,7 +76,7 @@ for (const [name, token, value] of [
 ]) {
   test(`rejects ${name}`, async () => {
     const story = theme({ tokens: { ...TOKENS, [token]: value } });
-    await assert.rejects(loadStoryboard(writeStory(story)), RenderError);
+    await assert.rejects(loadStoryboard(await writeStory(story)), RenderError);
   });
 }
 
@@ -84,7 +84,7 @@ for (const [name, token, value] of [
 for (const pitch of [0, -2]) {
   test(`accepts a pitch of ${pitch}`, async () => {
     const story = theme({ voice: { name: 'af_heart', pitch } });
-    assert.equal((await loadStoryboard(writeStory(story))).theme.voice.pitch, pitch);
+    assert.equal((await loadStoryboard(await writeStory(story))).theme.voice.pitch, pitch);
   });
 }
 
