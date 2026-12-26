@@ -54,3 +54,33 @@ test('the wordmark, tokens and chip come from the storyboard', () => {
 test('a video over 90 seconds is refused', () => {
   assert.throws(() => buildScenePlan(board([scene({ narration: 'Hi.' })]), { 0: spoken(91) }), /90/);
 });
+
+const CARDS = { logo: 'logo.png', endLine: 'See the sample.' };
+const EXAMPLE = { groups: [], tags: ['A day out'], badge: 'Soon' };
+
+test('appends a silent 2.5 s end card', () => {
+  const plan = buildScenePlan(board([scene(), scene({ role: 'close' })], { cards: CARDS }), {});
+  assert.deepEqual(plan.scenes.at(-1), { type: 'end', role: 'end', startFrame: 180, frames: 75, captions: [], mouth: [] });
+  assert.deepEqual(plan.cards, CARDS);
+});
+
+test('carries example and diagram', () => {
+  const story = board([scene({ type: 'group', role: 'reveal', diagram: 'pile' })], { example: EXAMPLE });
+  const plan = buildScenePlan(story, {});
+  assert.deepEqual(plan.example, EXAMPLE);
+  assert.equal(plan.scenes[0].diagram, 'pile');
+});
+
+test('adds nothing without the new fields', () => {
+  const plan = buildScenePlan(board([scene()]), {});
+  assert.ok(!('cards' in plan));
+  assert.ok(!('example' in plan));
+  assert.ok(!('diagram' in plan.scenes[0]));
+  assert.ok(plan.scenes.every((s) => s.type !== 'end'));
+});
+
+test('counts the end card towards 90 seconds', () => {
+  const scenes = Array.from({ length: 30 }, () => scene());
+  assert.equal(buildScenePlan(board(scenes), {}).scenes.length, 30);
+  assert.throws(() => buildScenePlan(board(scenes, { cards: CARDS }), {}), { name: 'RenderError', message: /the video is 92\.5 s; the limit is 90 s/ });
+});
