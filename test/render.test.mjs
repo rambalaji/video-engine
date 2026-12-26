@@ -1,7 +1,8 @@
 /** Real renders of the samples with real speech. Needs the model: node speak/fetch-model.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,3 +92,27 @@ for (const [name, edit] of Object.entries(TOO_LONG)) {
     await assert.rejects(main(input, dir()), { name: 'RenderError', message: new RegExp(`the ${name} text overflows`) });
   });
 }
+
+test('never runs a browser planted in the folder it is called from', { skip }, () => {
+  // A copy of the real download folder's layout, with a script where the browser would be.
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const real = readdirSync(path.join(root, 'node_modules/.remotion'), { recursive: true, withFileTypes: true });
+  const caller = dir();
+  writeFileSync(path.join(caller, 'package.json'), '{}');
+  const marker = path.join(caller, 'ran');
+  for (const entry of real.filter((found) => ['VERSION', 'headless_shell', 'chrome-headless-shell'].includes(found.name) && found.isFile())) {
+    const file = path.join(caller, path.relative(root, path.join(entry.parentPath, entry.name)));
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (entry.name === 'VERSION') cpSync(path.join(entry.parentPath, entry.name), file);
+    else writeFileSync(file, `#!/bin/sh\ntouch '${marker}'\nexit 1\n`, { mode: 0o755 });
+  }
+  cpSync(rowsCopy((board) => { board.scenes = [board.scenes[0]]; board.scenes[0].narration = ''; }), path.join(caller, 'in'), { recursive: true });
+
+  const env = { ...process.env };
+  delete env.BROWSER_EXECUTABLE;
+  const run = spawnSync(process.execPath, [path.join(root, 'cli.mjs'), 'in', 'out'], { cwd: caller, env, encoding: 'utf8' });
+
+  assert.equal(existsSync(marker), false, 'the planted program ran');
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(existsSync(path.join(caller, 'out', 'video.mp4')));
+});

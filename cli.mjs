@@ -56,5 +56,8 @@ async function run(argv) {
 }
 
 if (process.argv[1] && (await real(process.argv[1])) === fileURLToPath(import.meta.url)) {
-  await run(process.argv.slice(2));
+  // Remotion runs a browser it finds under the working folder, so work from the engine's own, never the caller's.
+  const args = process.argv.slice(2).map((arg) => path.resolve(arg));
+  process.chdir(path.dirname(fileURLToPath(import.meta.url)));
+  await run(args);
 }
