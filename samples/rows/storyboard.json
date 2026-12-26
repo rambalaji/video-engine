@@ -23,34 +23,66 @@
     {
       "type": "group",
       "role": "hook",
-      "headline": "Where did the picnic go?",
-      "body": "Six friends, one rainy day.",
-      "narration": "Six friends planned a picnic, and then it rained."
+      "headline": "What did we buy?",
+      "body": "All in one heap.",
+      "narration": "Nine sample buys, all in one heap.",
+      "diagram": "pile"
     },
     {
       "type": "group",
       "role": "ache",
-      "headline": "Nobody packed a plan B",
-      "body": "The basket waits by the door.",
-      "narration": "Nobody had a second plan, so the basket sat by the door."
+      "headline": "Like with like",
+      "body": "The same things meet.",
+      "narration": "Matching things move together.",
+      "diagram": "sort"
     },
     {
       "type": "group",
       "role": "reveal",
-      "headline": "Picnic on the floor",
-      "body": "A blanket, a window, the same sandwiches.",
-      "narration": "So they laid the blanket on the floor, right under the window."
+      "headline": "Three neat groups",
+      "body": "Each with its count.",
+      "narration": "Now there are three neat groups.",
+      "diagram": "groups"
     },
     {
       "type": "group",
       "role": "close",
-      "headline": "Same food, drier socks",
-      "body": "Every word here is invented.",
-      "narration": "Same sandwiches, much drier socks."
+      "headline": "Name the day",
+      "body": "An idea, not built.",
+      "narration": "Later, each could carry a tag.",
+      "diagram": "tags"
     }
   ],
   "cards": {
     "logo": "logo.png",
     "endLine": "See the sample."
+  },
+  "example": {
+    "groups": [
+      {
+        "label": "Apples",
+        "count": "3 buys",
+        "name": "Apples",
+        "amount": "$4"
+      },
+      {
+        "label": "Bread",
+        "count": "3 buys",
+        "name": "Bread",
+        "amount": "$6"
+      },
+      {
+        "label": "Milk",
+        "count": "3 buys",
+        "name": "Milk",
+        "amount": "$3"
+      }
+    ],
+    "tags": [
+      "Picnic",
+      "Party",
+      "School"
+    ],
+    "badge": "Coming soon"
   }
 }

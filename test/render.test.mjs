@@ -56,3 +56,32 @@ test('refuses an end line that does not fit', { skip }, async () => {
   const input = rowsCopy((board) => { board.cards.endLine = 'word '.repeat(80); });
   await assert.rejects(main(input, dir()), { name: 'RenderError', message: /overflows/ });
 });
+
+test('renders the four steps and the end card', { skip }, async () => {
+  const manifest = await main(sample('rows'), dir());
+  assert.equal(manifest.frames.length, 5);
+  assert.equal(manifest.frames.at(-1), 'end');
+});
+
+test('renders steps out of order', { skip }, async () => {
+  const input = rowsCopy((board) => { board.scenes = [board.scenes[3], board.scenes[0]]; });
+  const manifest = await main(input, dir());
+  assert.equal(manifest.frames.length, 3);
+});
+
+const LONG = 'word '.repeat(40);
+const TOO_LONG = {
+  label: (example) => { example.groups[0].label = LONG; },
+  count: (example) => { example.groups[1].count = LONG; },
+  name: (example) => { example.groups[2].name = LONG; },
+  amount: (example) => { example.groups[0].amount = LONG; },
+  tag: (example) => { example.tags[1] = LONG; },
+  badge: (example) => { example.badge = LONG; },
+};
+
+for (const [name, edit] of Object.entries(TOO_LONG)) {
+  test(`refuses a ${name} that does not fit`, { skip }, async () => {
+    const input = rowsCopy((board) => edit(board.example));
+    await assert.rejects(main(input, dir()), { name: 'RenderError', message: new RegExp(`the ${name} text overflows`) });
+  });
+}

@@ -24,7 +24,7 @@ const Video = ({ plan, mascot, audio }) => {
             <EndCard scene={scene} theme={plan.theme} cards={plan.cards} />
           ) : (
             <>
-              <Scene scene={scene} theme={plan.theme} chip={plan.chip} />
+              <Scene scene={scene} theme={plan.theme} chip={plan.chip} example={plan.example} />
               {plan.cards ? <CornerLogo /> : null}
             </>
           )}

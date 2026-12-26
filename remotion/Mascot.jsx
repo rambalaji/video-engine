@@ -3,6 +3,7 @@ import React from 'react';
 import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 
 import { MASCOT_LAYERS } from '../core/mascot-layers.mjs';
+import { mascotShown } from '../core/rows.mjs';
 
 const SIZE = 360;
 const SPARKS = [[10, 40, 0], [330, 20, 2], [350, 210, 4]];
@@ -14,6 +15,8 @@ export function Mascot({ mascot, scenes, tokens }) {
   const seconds = frame / fps;
   const wave = Math.sin((seconds / motion.bob_seconds) * 2 * Math.PI);
   const scene = scenes.findLast((item) => frame >= item.startFrame) ?? scenes[0];
+  // A diagram needs the lower third, where the mascot stands.
+  if (!mascotShown(scene)) return null;
   const mouth = scene.mouth[frame - scene.startFrame] ?? 0;
   const blinking = seconds % blink.every_seconds >= blink.every_seconds - blink.seconds;
   const shown = { body: true, eyelids: blinking, [`mouth-${mouth}`]: true };
