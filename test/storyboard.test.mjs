@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { loadStoryboard, spokenLines } from '../core/storyboard.mjs';
+import { RenderError } from '../core/draft.mjs';
+
+const TOKENS = {
+  canvas: '#0B1220', textPrimary: '#F5F7FA', textSecondary: '#9AA4B2',
+  accentGreen: '#34D399', accentBlue: '#4DA3FF', accentYellow: '#FBBF24',
+  ambientGreen: 'rgba(52,211,153,0.18)', ambientBlue: 'rgba(77,163,255,0.18)', radiusFull: '999px',
+};
+const SCENE = { type: 'card', role: 'hook', headline: 'A headline', body: '', narration: '' };
+const GOOD = {
+  version: 1,
+  theme: { wordmark: 'Acme', voice: { name: 'af_heart', pitch: 1.0 }, tokens: TOKENS },
+  chip: 'Example figures',
+  mascot: 'mascot',
+  scenes: [SCENE],
+};
+
+const tempDir = () => mkdtemp(path.join(tmpdir(), 'story-'));
+
+async function write(text) {
+  const dir = await tempDir();
+  await writeFile(path.join(dir, 'storyboard.json'), text);
+  return dir;
+}
+const writeStory = (story) => write(JSON.stringify(story));
+const scene = (changes) => ({ ...GOOD, scenes: [{ ...SCENE, ...changes }] });
+const theme = (changes) => ({ ...GOOD, theme: { ...GOOD.theme, ...changes } });
+
+test('a good storyboard loads', async () => {
+  assert.deepEqual(await loadStoryboard(await writeStory(GOOD)), GOOD);
+});
+
+test('chip and mascot are optional', async () => {
+  const story = { ...GOOD, chip: undefined, mascot: undefined };
+  await loadStoryboard(await writeStory(story));
+});
+
+const BAD = {
+  'another version': { ...GOOD, version: 2 },
+  'unknown top field': { ...GOOD, extra: 1 },
+  'unknown theme field': theme({ font: 'x' }),
+  'unknown scene field': scene({ colour: 'red' }),
+  'missing scene field': scene({ body: undefined }),
+  'no scenes': { ...GOOD, scenes: [] },
+  'unknown type': scene({ type: 'slide' }),
+  'unknown role': scene({ role: 'intro' }),
+  'empty headline': scene({ headline: '  ' }),
+  'unfilled text': scene({ body: 'You pay {{fig:total_cost}}' }),
+  'url token': theme({ tokens: { ...TOKENS, canvas: 'URL(https://example.com/a.png)' } }),
+  'missing token': theme({ tokens: { ...TOKENS, canvas: undefined } }),
+  'text pitch': theme({ voice: { name: 'af_heart', pitch: '1' } }),
+  'group scene without chip': { ...scene({ type: 'group' }), chip: undefined },
+  'group scene with proof role': scene({ type: 'group', role: 'proof' }),
+  'mascot path': { ...GOOD, mascot: '../x' },
+  'a list instead of an object': [GOOD],
+};
+
+for (const [name, story] of Object.entries(BAD)) {
+  test(`rejects ${name}`, async () => {
+    await assert.rejects(loadStoryboard(await writeStory(story)), RenderError);
+  });
+}
+
+test('rejects text that is not JSON', async () => {
+  await assert.rejects(loadStoryboard(await write('{nope')), RenderError);
+});
+
+test('rejects a missing folder', async () => {
+  await assert.rejects(loadStoryboard('/nonexistent'), RenderError);
+});
+
+test('rejects a linked storyboard', async () => {
+  const target = await writeStory(GOOD);
+  const dir = await tempDir();
+  await symlink(path.join(target, 'storyboard.json'), path.join(dir, 'storyboard.json'));
+  await assert.rejects(loadStoryboard(dir), RenderError);
+});
+
+test('spoken lines skip silent scenes and keep their place', () => {
+  const story = { scenes: [{ narration: '' }, { narration: 'Hello' }] };
+  assert.deepEqual(spokenLines(story), [{ index: 1, text: 'Hello' }]);
+});
