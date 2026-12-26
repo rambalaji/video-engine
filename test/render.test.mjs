@@ -69,6 +69,12 @@ test('renders steps out of order', { skip }, async () => {
   assert.equal(manifest.frames.length, 3);
 });
 
+test('fits a short tag made of wide letters', { skip }, async () => {
+  const input = rowsCopy((board) => { board.example.tags[0] = 'MMMMMMMMM'; });
+  const manifest = await main(input, dir());
+  assert.equal(manifest.frames.length, 5);
+});
+
 const LONG = 'word '.repeat(40);
 const TOO_LONG = {
   label: (example) => { example.groups[0].label = LONG; },

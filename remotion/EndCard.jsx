@@ -6,10 +6,10 @@ import { Fit } from './Card.jsx';
 
 export const LOGO_FILE = 'logo/card.png';
 // The corner box sits inside the scene's top padding, so it covers no text.
-const CORNER = { left: 88, top: 150, width: 240, height: 88 };
+const CORNER = { right: 88, top: 150, width: 240, height: 88 };
 
 export function CornerLogo() {
-  return <Img src={staticFile(LOGO_FILE)} style={{ position: 'absolute', ...CORNER, objectFit: 'contain', objectPosition: 'left center' }} />;
+  return <Img src={staticFile(LOGO_FILE)} style={{ position: 'absolute', ...CORNER, objectFit: 'contain', objectPosition: 'right center' }} />;
 }
 
 export function EndCard({ theme, cards }) {

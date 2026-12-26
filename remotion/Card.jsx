@@ -66,7 +66,7 @@ export function Scene({ scene, theme, chip, example }) {
           </span>
         ) : null}
       </Fit>
-      <Fit name={`${scene.role} frame`} style={{ flex: group ? '0 1 auto' : 1 }}>
+      <Fit name={`${scene.role} frame`} style={{ flex: group && !scene.diagram ? '0 1 auto' : 1 }}>
         <div style={{ color: tokens.textPrimary, fontSize: group ? Math.min(headline, GROUP_HEADLINE_MAX) : headline, fontWeight: 800, lineHeight: 1.06, letterSpacing: '-.02em' }}>
           {scene.headline}
         </div>

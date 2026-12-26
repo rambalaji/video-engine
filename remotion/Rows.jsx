@@ -50,7 +50,7 @@ export function Rows({ step, frames, example, tokens }) {
           <div key={i} style={{ position: 'absolute', left: x, top: y, opacity, width: ROW_WIDTH, height: ROW_HEIGHT, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 16, padding: '0 22px', borderRadius: 14, background: tokens.canvas, border: `3px solid ${tokens[ACCENTS[group]]}`, transform: `rotate(${PILE_TILT[i] * tilt}deg)` }}>
             <Fit name="name" style={{ ...cell, flex: 1, minWidth: 0 }}>{name}</Fit>
             {tag ? (
-              <Fit name="tag" style={{ ...cell, width: 220, flexShrink: 0, textAlign: 'center', fontSize: 28, borderRadius: tokens.radiusFull, background: tokens.accentYellow, color: tokens.canvas, opacity: progress, transform: `translateY(${-24 * (1 - progress)}px)` }}>
+              <Fit name="tag" style={{ ...cell, width: 270, flexShrink: 0, textAlign: 'center', fontSize: 28, borderRadius: tokens.radiusFull, background: tokens.accentYellow, color: tokens.canvas, opacity: progress, transform: `translateY(${-24 * (1 - progress)}px)` }}>
                 {tag}
               </Fit>
             ) : null}
