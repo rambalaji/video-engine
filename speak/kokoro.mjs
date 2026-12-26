@@ -34,6 +34,11 @@ export function createKokoroSynth({ modelsDir = here('../models'), voicesDir = h
     const [{ env }, { KokoroTTS }] = await Promise.all([import('@huggingface/transformers'), import('kokoro-js')]);
     env.allowRemoteModels = false;
     env.localModelPath = modelsDir;
+    env.allowLocalModels = true;
+    // The library reads its caches before the local folder, so a cached file would load unverified.
+    env.useFSCache = false;
+    env.useBrowserCache = false;
+    env.useCustomCache = false;
     return KokoroTTS.from_pretrained(pins.id, { dtype: pins.dtype, device: pins.device });
   }
 

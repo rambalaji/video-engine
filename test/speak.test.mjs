@@ -97,3 +97,26 @@ test('the pins name a full revision and full checksums', () => {
     assert.match(PINS.blobs[file], /^[0-9a-f]{40}$/, file);
   }
 });
+
+test('a file in the library cache is never loaded in place of a verified one', async () => {
+  const { env, AutoConfig } = await import('@huggingface/transformers');
+  env.cacheDir = dir();
+  const modelsDir = dir();
+  const voicesDir = dir();
+  const put = (root, name, text) => {
+    const file = path.join(root, PINS.id, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  const local = '{"model_type":"style_text_to_speech_2"}';
+  put(modelsDir, PINS.model.file, 'not the model');
+  put(modelsDir, 'config.json', local);
+  put(env.cacheDir, 'config.json', '{"model_type":"planted"}');
+  writeFileSync(path.join(voicesDir, 'af_heart.bin'), 'not the model');
+  const sha256 = createHash('sha256').update('not the model').digest('hex');
+  const blob = createHash('sha1').update(`blob ${local.length}\0`).update(local).digest('hex');
+  const pins = { ...PINS, files: [PINS.model.file, 'config.json'], blobs: { 'config.json': blob }, model: { ...PINS.model, sha256 }, voices: { af_heart: sha256 } };
+  // the fake model cannot load; by then the synth has set the library up
+  await assert.rejects(createKokoroSynth({ modelsDir, voicesDir, pins })('hi', { voice: 'af_heart', speed: 1 }));
+  assert.equal((await AutoConfig.from_pretrained(PINS.id)).model_type, 'style_text_to_speech_2');
+});
