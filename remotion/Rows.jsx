@@ -3,7 +3,7 @@ import React from 'react';
 import { Easing, interpolate, useCurrentFrame } from 'remotion';
 
 import {
-  BADGE_HEIGHT, GROUP_BLOCK, HEADER_HEIGHT, ROW_BOX, ROW_HEIGHT, ROW_SHARE, rowLayout,
+  BADGE_HEIGHT, GROUP_BLOCK, HEADER_HEIGHT, HEADER_INSET, ROW_BOX, ROW_HEIGHT, ROW_SHARE, headerOpacity, rowLayout,
 } from '../core/rows.mjs';
 import { Fit } from './Card.jsx';
 
@@ -21,7 +21,6 @@ export function Rows({ step, frames, example, tokens }) {
   });
   const tagged = step === 'tags';
   const grouped = tagged || step === 'groups';
-  const headed = step === 'groups' ? progress : 1;
   const tilt = { pile: progress, sort: 1 - progress, groups: 0, tags: 0 }[step];
 
   return (
@@ -34,11 +33,11 @@ export function Rows({ step, frames, example, tokens }) {
         </Fit>
       ) : null}
       {grouped ? example.groups.map((group, i) => (
-        <div key={i} style={{ position: 'absolute', left: (ROW_BOX.width - ROW_WIDTH) / 2, top: BADGE_HEIGHT + i * GROUP_BLOCK, width: ROW_WIDTH, display: 'flex', justifyContent: 'space-between', opacity: headed }}>
-          <Fit name="label" style={{ width: 480, height: HEADER_HEIGHT - 4, fontSize: 40, fontWeight: 800, lineHeight: `${HEADER_HEIGHT - 4}px`, color: tokens[ACCENTS[i]] }}>
+        <div key={i} style={{ position: 'absolute', left: (ROW_BOX.width - ROW_WIDTH) / 2, top: BADGE_HEIGHT + i * GROUP_BLOCK, width: ROW_WIDTH, display: 'flex', justifyContent: 'space-between', opacity: headerOpacity(step, progress, i, ROW_BOX) }}>
+          <Fit name="label" style={{ width: 480, height: HEADER_HEIGHT - HEADER_INSET, fontSize: 40, fontWeight: 800, lineHeight: `${HEADER_HEIGHT - HEADER_INSET}px`, color: tokens[ACCENTS[i]] }}>
             {group.label}
           </Fit>
-          <Fit name="count" style={{ width: 260, height: HEADER_HEIGHT - 4, fontSize: 32, fontWeight: 600, lineHeight: `${HEADER_HEIGHT - 4}px`, textAlign: 'right', color: tokens.textSecondary }}>
+          <Fit name="count" style={{ width: 260, height: HEADER_HEIGHT - HEADER_INSET, fontSize: 32, fontWeight: 600, lineHeight: `${HEADER_HEIGHT - HEADER_INSET}px`, textAlign: 'right', color: tokens.textSecondary }}>
             {group.count}
           </Fit>
         </div>
