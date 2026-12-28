@@ -42,10 +42,13 @@ Symlinks are refused.
 | `theme.voice` | `name`, one of `af_heart`, `am_michael`, `bf_emma`; `pitch`, a number of semitones (`0` leaves the voice as it is) |
 | `theme.tokens` | `canvas`, `textPrimary`, `textSecondary`, `accentGreen`, `accentBlue`, `accentYellow`, `ambientGreen`, `ambientBlue` (hex or `rgb()`/`rgba()`); `radiusFull` (px or %) |
 | `scenes[]` | `type` (`card` or `group`), `role` (`hook`, `ache`, `reveal`, `proof` or `close`), `headline`, `body`, `narration`. All are required; `body` and `narration` may be empty |
+| `scenes[].diagram` | Optional, group scenes only: `pile`, `sort`, `groups` or `tags`. Draws the moving rows for that step, without the mascot |
+| `example` | Required when a scene has `diagram`: `groups` (three of `label`, `count`, `name`, `amount`), `tags` (one to three, one per group in order) and `badge`, all text |
+| `cards` | Optional: `logo`, a PNG next to `storyboard.json`, drawn in the corner, and `endLine`, the text under it on a last silent card |
 | `chip` | Optional label; required when there is a group scene |
 | `mascot` | Optional name of a folder of mascot art inside this folder |
 
-A group scene cannot have the role `proof`. Text holding `{{` or `}}` is refused, and so is text that does not fit its box. `samples/` has two working folders.
+A group scene cannot have the role `proof`. Text holding `{{` or `}}` is refused, and so is text that does not fit its box. `samples/` has three working folders; `samples/rows` uses the diagram and the cards.
 
 Limits, each refused with a message:
 

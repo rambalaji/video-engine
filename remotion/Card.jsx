@@ -1,7 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame } from 'remotion';
 
+import { ROW_BOX } from '../core/rows.mjs';
 import { Diagram } from './Group.jsx';
+import { Rows } from './Rows.jsx';
 
 const HEADLINE_SIZES = [[20, 128], [40, 100], [60, 80], [Infinity, 52]];
 const BODY_SIZES = [[60, 44], [120, 38], [Infinity, 32]];
@@ -10,7 +12,7 @@ const GROUP_DIAGRAM_MIN_HEIGHT = 240;
 const sizeFor = (sizes, text) => sizes.find(([length]) => text.length <= length)[1];
 
 /** Fails the render when the children do not fit: nothing is ever clipped or shrunk silently. */
-function Fit({ name, style, children }) {
+export function Fit({ name, style, children }) {
   const outer = useRef(null);
   const inner = useRef(null);
   const [handle] = useState(() => delayRender(`fit ${name}`));
@@ -49,14 +51,14 @@ function Caption({ caption, tokens }) {
   );
 }
 
-export function Scene({ scene, theme, chip }) {
+export function Scene({ scene, theme, chip, example }) {
   const frame = useCurrentFrame();
   const { tokens, wordmark } = theme;
   const group = scene.type === 'group';
   const headline = sizeFor(HEADLINE_SIZES, scene.headline);
   const caption = scene.captions.find((item) => frame >= item.startFrame && frame < item.startFrame + item.frames);
   return (
-    <AbsoluteFill style={{ padding: '270px 88px 672px', gap: 24, textAlign: 'center', boxSizing: 'border-box' }}>
+    <AbsoluteFill style={{ padding: scene.diagram ? '270px 88px 420px' : '270px 88px 672px', gap: 24, textAlign: 'center', boxSizing: 'border-box' }}>
       <Fit name="chip" style={{ height: 56, flexShrink: 0 }}>
         {chip ? (
           <span style={{ display: 'inline-block', verticalAlign: 'top', lineHeight: '32px', padding: '10px 22px', borderRadius: tokens.radiusFull, background: 'rgba(255,255,255,.10)', border: '2px solid rgba(255,255,255,.28)', color: tokens.textPrimary, fontSize: 28, fontWeight: 700 }}>
@@ -64,7 +66,7 @@ export function Scene({ scene, theme, chip }) {
           </span>
         ) : null}
       </Fit>
-      <Fit name={`${scene.role} frame`} style={{ flex: group ? '0 1 auto' : 1 }}>
+      <Fit name={`${scene.role} frame`} style={{ flex: group && !scene.diagram ? '0 1 auto' : 1 }}>
         <div style={{ color: tokens.textPrimary, fontSize: group ? Math.min(headline, GROUP_HEADLINE_MAX) : headline, fontWeight: 800, lineHeight: 1.06, letterSpacing: '-.02em' }}>
           {scene.headline}
         </div>
@@ -74,7 +76,11 @@ export function Scene({ scene, theme, chip }) {
           </div>
         ) : null}
       </Fit>
-      {group ? (
+      {scene.diagram ? (
+        <div style={{ height: ROW_BOX.height, flexShrink: 0 }}>
+          <Rows step={scene.diagram} frames={scene.frames} example={example} tokens={tokens} />
+        </div>
+      ) : group ? (
         // The text takes the room it needs; the diagram shrinks into what is left.
         <div style={{ flex: '1 1 0', minHeight: GROUP_DIAGRAM_MIN_HEIGHT }}>
           <Diagram role={scene.role} frames={scene.frames} tokens={tokens} />

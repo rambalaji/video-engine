@@ -17,12 +17,57 @@ jobs:
         env:
           ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       - run: npm test
+  # Uses the action as another repository would, with a fake browser left in that repository.
   action:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          path: engine
           persist-credentials: false
-      - uses: ./
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          dir: samples/group
+          node-version: 20
+      - name: fetch the real browser, to copy its folder layout
+        working-directory: engine
+        run: |
+          npm ci
+          node -e "require('@remotion/renderer').ensureBrowser()"
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      - name: plant a browser in the calling folder
+        run: |
+          (cd engine && find node_modules/.remotion -type f \( -name VERSION -o -name headless_shell -o -name chrome-headless-shell \)) |
+          while read -r file; do
+            mkdir -p "$(dirname "$file")"
+            if [ "$(basename "$file")" = VERSION ]; then
+              cp "engine/$file" "$file"
+            else
+              printf '#!/bin/sh\ntouch "%s"\nexit 1\n' "$RUNNER_TEMP/planted-ran" > "$file"
+              chmod 755 "$file"
+            fi
+          done
+          echo '{}' > package.json
+          cp -R engine/samples/group video
+      # Without this the check below could pass because the fake sat where nothing looks.
+      - name: the planted browser is where a render from here would look
+        run: |
+          found=$(node -e "require('./engine/node_modules/@remotion/renderer').ensureBrowser().then((browser) => console.log(browser.path))" | tail -n 1)
+          grep -q planted-ran "$found"
+      - uses: ./engine
+        with:
+          dir: video
+      - name: the planted browser never ran
+        run: test ! -e "$RUNNER_TEMP/planted-ran"
+      # What another job receives from the action, not just that the action ran.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: video
+          path: got
+      - name: the download is a tall video with its meta
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 got/video.mp4)
+          test "$size" = 1080,1920
+          test -n "$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 got/video.mp4)"
+          node -e "const read = (file) => require(require('node:path').resolve(file)); require('node:assert').deepStrictEqual(read('got/meta.json'), read('video/meta.json'))"

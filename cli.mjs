@@ -30,7 +30,8 @@ export async function main(dir, outDir) {
     const audio = lines.length ? await speak(lines, storyboard.theme.voice, speech) : {};
     const plan = buildScenePlan(storyboard, audio);
     const mascotDir = storyboard.mascot ? path.join(dir, storyboard.mascot) : null;
-    const manifest = await render(plan, { mascotDir, audio }, outDir);
+    const logoFile = storyboard.cards ? path.join(dir, storyboard.cards.logo) : null;
+    const manifest = await render(plan, { mascotDir, logoFile, audio }, outDir);
     await writeFile(path.join(outDir, META), `${JSON.stringify(meta, null, 2)}\n`);
     return manifest;
   } catch (error) {
@@ -55,5 +56,8 @@ async function run(argv) {
 }
 
 if (process.argv[1] && (await real(process.argv[1])) === fileURLToPath(import.meta.url)) {
-  await run(process.argv.slice(2));
+  // Remotion runs a browser it finds under the working folder, so work from the engine's own, never the caller's.
+  const args = process.argv.slice(2).map((arg) => path.resolve(arg));
+  process.chdir(path.dirname(fileURLToPath(import.meta.url)));
+  await run(args);
 }
