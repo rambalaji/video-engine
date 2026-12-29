@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ROW_HEIGHT, mascotShown, rowLayout } from '../core/rows.mjs';
+import { BADGE_HEIGHT, GROUP_BLOCK, HEADER_HEIGHT, HEADER_INSET, ROW_HEIGHT, headerOpacity, mascotShown, rowLayout } from '../core/rows.mjs';
 import { STEPS } from '../core/storyboard.mjs';
 
 const SIZE = { width: 904, height: 700 };
@@ -58,4 +58,27 @@ test('a row still above the box is not drawn over the headline', () => {
     for (const row of at('pile', p)) if (row.y < -ROW_HEIGHT) assert.equal(row.opacity, 0, `${p}: ${row.y}`);
   }
   for (const step of STEPS) for (const row of at(step, 1)) assert.equal(row.opacity, 1);
+});
+
+test('a group heading stays hidden while a row is still over it', () => {
+  for (let i = 0; i <= 100; i += 1) {
+    const progress = i / 100;
+    const rows = at('groups', progress);
+    for (let group = 0; group < 3; group += 1) {
+      if (headerOpacity('groups', progress, group, SIZE) === 0) continue;
+      const bottom = BADGE_HEIGHT + group * GROUP_BLOCK + HEADER_HEIGHT - HEADER_INSET;
+      for (const row of rows) {
+        const top = bottom - (HEADER_HEIGHT - HEADER_INSET);
+        assert.ok(row.y >= bottom || row.y + ROW_HEIGHT <= top, `group ${group} at ${progress}`);
+      }
+    }
+  }
+});
+
+test('group headings are fully shown once the move ends', () => {
+  for (let group = 0; group < 3; group += 1) {
+    assert.equal(headerOpacity('groups', 0, group, SIZE), 0);
+    assert.equal(headerOpacity('groups', 1, group, SIZE), 1);
+    assert.equal(headerOpacity('tags', 0, group, SIZE), 1);
+  }
 });

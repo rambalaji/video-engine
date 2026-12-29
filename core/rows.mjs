@@ -6,6 +6,8 @@ export const ROW_SHARE = 0.86;
 export const BADGE_HEIGHT = 56;
 export const HEADER_HEIGHT = 50;
 export const GROUP_BLOCK = 214;
+// The heading is drawn this much shorter than its slot, leaving a gap above the first row.
+export const HEADER_INSET = 4;
 const ROW_PITCH = 54;
 const SORT_PITCH = 68;
 const SORT_GAP = 30;
@@ -41,4 +43,12 @@ export function rowLayout(step, progress, size) {
     // A falling row shows only once it reaches the box, so it never crosses the headline.
     return { ...row, x: mix(x0, x1), y, opacity: Math.min(1, Math.max(0, 1 + y / ROW_HEIGHT)) };
   });
+}
+
+// A heading fades in only once the group's first row has moved out from under it.
+export function headerOpacity(step, progress, group, size) {
+  if (step !== 'groups') return 1;
+  const first = rowLayout(step, progress, size).find((row) => row.group === group && row.index === 0);
+  const bottom = BADGE_HEIGHT + group * GROUP_BLOCK + HEADER_HEIGHT - HEADER_INSET;
+  return Math.min(1, Math.max(0, (first.y - bottom) / HEADER_INSET));
 }
