@@ -2,10 +2,11 @@ import React from 'react';
 import { AbsoluteFill, Audio, Composition, registerRoot, Sequence, staticFile } from 'remotion';
 
 import { Scene } from './Card.jsx';
-import { CornerLogo, EndCard } from './EndCard.jsx';
+import { BrandBeat, CornerLogo, EndCard, StartCard } from './EndCard.jsx';
+import { ExplainScene } from './Explain.jsx';
 import { Mascot } from './Mascot.jsx';
 
-const Video = ({ plan, mascot, audio }) => {
+const Video = ({ plan, mascot, audio, logoAspect }) => {
   const end = plan.scenes.find((scene) => scene.type === 'end');
   return (
     <AbsoluteFill
@@ -20,15 +21,13 @@ const Video = ({ plan, mascot, audio }) => {
     >
       {plan.scenes.map((scene, index) => (
         <Sequence key={index} from={scene.startFrame} durationInFrames={scene.frames}>
-          {scene.type === 'end' ? (
-            <EndCard scene={scene} theme={plan.theme} cards={plan.cards} />
-          ) : (
-            <>
-              <Scene scene={scene} theme={plan.theme} chip={plan.chip} example={plan.example} />
-              {plan.cards ? <CornerLogo /> : null}
-            </>
-          )}
-          {audio[index] ? <Audio src={staticFile(audio[index])} /> : null}
+          {scene.type === 'end' ? <EndCard scene={scene} theme={plan.theme} cards={plan.cards} /> : null}
+          {scene.type === 'start' ? <StartCard theme={plan.theme} cards={plan.cards} aspect={logoAspect} /> : null}
+          {scene.type === 'brand' ? <BrandBeat theme={plan.theme} cards={plan.cards} frames={scene.frames} /> : null}
+          {scene.type === 'explain' ? <ExplainScene scene={scene} theme={plan.theme} chip={plan.chip} document={plan.document} /> : null}
+          {scene.type === 'card' || scene.type === 'group' ? <Scene scene={scene} theme={plan.theme} chip={plan.chip} example={plan.example} /> : null}
+          {plan.cards && !['start', 'end'].includes(scene.type) ? <CornerLogo /> : null}
+          {audio[scene.speech] ? <Audio src={staticFile(audio[scene.speech])} /> : null}
         </Sequence>
       ))}
       {mascot ? (

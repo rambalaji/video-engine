@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "theme": {
+    "wordmark": "Sample Co",
+    "voice": {
+      "name": "af_heart",
+      "pitch": 0
+    },
+    "tokens": {
+      "canvas": "#0B1220",
+      "textPrimary": "#FFFFFF",
+      "textSecondary": "#B8C2D6",
+      "accentGreen": "#3DDC97",
+      "accentBlue": "#4DA3FF",
+      "accentYellow": "#FFD166",
+      "ambientGreen": "rgba(61,220,151,0.18)",
+      "ambientBlue": "rgba(77,163,255,0.18)",
+      "radiusFull": "999px"
+    }
+  },
+  "chip": "Sample only",
+  "cards": {
+    "logo": "logo.png",
+    "start": true,
+    "endLine": "See the sample."
+  },
+  "document": {
+    "receipt": {
+      "title": "Sample Shop",
+      "totalLabel": "Total",
+      "totalValue": "$9.99"
+    },
+    "fields": [
+      {
+        "label": "Shop",
+        "value": "Sample Shop"
+      },
+      {
+        "label": "Total",
+        "value": "$9.99"
+      },
+      {
+        "label": "Kind",
+        "value": "Food"
+      }
+    ],
+    "list": {
+      "title": "Papers",
+      "rows": [
+        {
+          "name": "Sample Shop",
+          "tag": "Food"
+        },
+        {
+          "name": "Sample Bus",
+          "tag": "Travel"
+        },
+        {
+          "name": "Sample Cafe",
+          "tag": "Food"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "explain",
+      "role": "hook",
+      "illustration": "pile",
+      "headline": "Papers pile up.",
+      "body": "",
+      "narration": "Sample papers pile up and fade."
+    },
+    {
+      "type": "explain",
+      "role": "ache",
+      "illustration": "capture",
+      "headline": "Catch one early.",
+      "body": "",
+      "narration": "Catch each one early."
+    },
+    {
+      "type": "brand",
+      "role": "reveal",
+      "headline": "",
+      "body": "",
+      "narration": ""
+    },
+    {
+      "type": "explain",
+      "role": "reveal",
+      "illustration": "scan",
+      "headline": "Read it.",
+      "body": "",
+      "narration": "The sample reads three fields."
+    },
+    {
+      "type": "explain",
+      "role": "close",
+      "illustration": "list",
+      "headline": "Keep them in one list.",
+      "body": "",
+      "narration": "Then keeps them in one list."
+    }
+  ]
+}

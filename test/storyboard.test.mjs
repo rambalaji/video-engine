@@ -173,3 +173,60 @@ test('refuses a bad cards block', async () => {
   await symlink(path.join(linked, 'logo.png'), path.join(linked, 'link.png'));
   await refuses(linked, /cards\.logo/);
 });
+
+const DOCUMENT = {
+  receipt: { title: 'Corner Shop', totalLabel: 'Total', totalValue: '$1.00' },
+  fields: [{ label: 'Shop', value: 'Corner Shop' }, { label: 'Total', value: '$1.00' }, { label: 'Kind', value: 'Food' }],
+  list: { title: 'Papers', rows: [{ name: 'Corner Shop', tag: 'Food' }, { name: 'Bus', tag: 'Travel' }] },
+};
+const EXPLAIN = { ...SCENE, type: 'explain', illustration: 'scan' };
+const BRAND = { type: 'brand', role: 'reveal', headline: '', body: '', narration: '' };
+const explainBoard = (over = {}) => ({ ...GOOD, document: DOCUMENT, cards: CARDS, scenes: [EXPLAIN, BRAND], ...over });
+
+test('accepts explain and brand scenes with a document, a start card and wordmark art', async () => {
+  const story = explainBoard({ cards: { ...CARDS, start: true, wordmark: 'logo.png' } });
+  assert.deepEqual(await loadStoryboard(await writeWithLogo(story)), story);
+});
+
+test('refuses a bad explain scene', async () => {
+  const cases = [
+    [explainBoard({ scenes: [{ ...EXPLAIN, illustration: 'spin' }] }), /needs an illustration/],
+    [explainBoard({ scenes: [{ ...SCENE, type: 'explain' }] }), /needs an illustration/],
+    [explainBoard({ scenes: [{ ...EXPLAIN, body: 'Two lines' }] }), /body must be empty/],
+    [explainBoard({ document: undefined }), /needs a document/],
+    [explainBoard({ chip: undefined }), /needs a chip/],
+    [explainBoard({ scenes: [{ ...SCENE, illustration: 'scan' }] }), /illustration is only for explain scenes/],
+  ];
+  for (const [story, message] of cases) await refuses(await writeWithLogo(story), message);
+});
+
+test('refuses a brand scene with words or without cards', async () => {
+  for (const field of ['headline', 'body', 'narration']) {
+    await refuses(await writeWithLogo(explainBoard({ scenes: [{ ...BRAND, [field]: 'Hello' }] })), new RegExp(`${field} must be empty`));
+  }
+  await refuses(await writeWithLogo(explainBoard({ cards: undefined, scenes: [BRAND] })), /needs cards/);
+});
+
+test('refuses a bad document', async () => {
+  const doc = (changes) => explainBoard({ document: { ...DOCUMENT, ...changes } });
+  const cases = [
+    [doc({ extra: 1 }), /document has an unknown field/],
+    [doc({ fields: DOCUMENT.fields.slice(1) }), /document\.fields must be a list of 3/],
+    [doc({ fields: [{ label: 'Shop', value: '' }, ...DOCUMENT.fields.slice(1)] }), /fields\[0\]\.value is empty/],
+    [doc({ receipt: { ...DOCUMENT.receipt, totalValue: '{{x}}' } }), /unfilled placeholder/],
+    [doc({ receipt: { title: 'Corner Shop', totalLabel: 'Total' } }), /both totalLabel and totalValue, or neither/],
+    [doc({ list: { title: 'Papers', rows: DOCUMENT.list.rows.slice(1) } }), /rows must be a list of 2 to 4/],
+    [doc({ list: { title: 'Papers', rows: [...DOCUMENT.list.rows, ...DOCUMENT.list.rows, ...DOCUMENT.list.rows] } }), /rows must be a list of 2 to 4/],
+  ];
+  for (const [story, message] of cases) await refuses(await writeWithLogo(story), message);
+});
+
+test('refuses bad start and wordmark card options', async () => {
+  await refuses(await writeWithLogo(explainBoard({ cards: { ...CARDS, start: 'yes' } })), /cards\.start must be true or false/);
+  await refuses(await writeWithLogo(explainBoard({ cards: { ...CARDS, wordmark: 'missing.png' } })), /cards\.wordmark/);
+});
+
+test('accepts a receipt with no total', async () => {
+  const story = explainBoard({ document: { ...DOCUMENT, receipt: { title: 'Corner Shop' } } });
+  assert.deepEqual(await loadStoryboard(await writeWithLogo(story)), story);
+});

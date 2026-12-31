@@ -84,3 +84,18 @@ test('counts the end card towards 90 seconds', () => {
   assert.equal(buildScenePlan(board(scenes), {}).scenes.length, 30);
   assert.throws(() => buildScenePlan(board(scenes, { cards: CARDS }), {}), { name: 'RenderError', message: /the video is 92\.5 s; the limit is 90 s/ });
 });
+
+test('a start card goes first and every scene keeps its own speech', () => {
+  const cards = { logo: 'logo.png', endLine: 'Bye.', start: true };
+  const scenes = [scene({ type: 'explain', illustration: 'pile', narration: 'One.' }), scene({ type: 'brand', role: 'reveal', headline: '' }), scene({ type: 'explain', illustration: 'list', role: 'close', narration: 'Two.' })];
+  const plan = buildScenePlan(board(scenes, { cards }), { 0: spoken(1), 2: spoken(2) });
+  assert.deepEqual(plan.scenes.map((s) => [s.type, s.startFrame, s.frames, s.speech]), [
+    ['start', 0, 87, undefined], ['explain', 87, 42, 0], ['brand', 129, 36, 1], ['explain', 165, 72, 2], ['end', 237, 75, undefined],
+  ]);
+  assert.equal(plan.scenes[1].illustration, 'pile');
+});
+
+test('without a start card the first scene opens the video', () => {
+  const plan = buildScenePlan(board([scene()], { cards: { logo: 'logo.png', endLine: 'Bye.' } }), {});
+  assert.deepEqual(plan.scenes.map((s) => [s.type, s.startFrame]), [['card', 0], ['end', 90]]);
+});

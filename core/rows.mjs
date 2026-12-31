@@ -16,8 +16,11 @@ const PILE_SHIFT = [0.9, 0.15, 0.65, 0, 1, 0.3, 0.8, 0.1, 0.55];
 
 const ROWS = Array.from({ length: 9 }, (_, i) => ({ group: Math.floor(i / 3), index: i % 3 }));
 
+// Cards, the brand beat and explain scenes leave the screen to the logo or the illustration.
+const NO_MASCOT = ['start', 'end', 'brand', 'explain'];
+
 export function mascotShown(scene) {
-  return !scene.diagram;
+  return !scene.diagram && !NO_MASCOT.includes(scene.type);
 }
 
 export function rowLayout(step, progress, size) {
