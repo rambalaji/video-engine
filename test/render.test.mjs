@@ -13,7 +13,7 @@ const skip = process.env.RENDER_TESTS === '1' ? false : 'set RENDER_TESTS=1';
 const sample = (name) => fileURLToPath(new URL(`../samples/${name}`, import.meta.url));
 const dir = () => mkdtempSync(path.join(tmpdir(), 'sample-'));
 
-for (const name of ['card', 'group']) {
+for (const name of ['card', 'group', 'explain']) {
   test(`the ${name} sample renders`, { skip }, async () => {
     const manifest = await main(sample(name), dir());
     assert.equal(manifest.file, 'video.mp4');
@@ -115,4 +115,24 @@ test('never runs a browser planted in the folder it is called from', { skip }, (
   assert.equal(existsSync(marker), false, 'the planted program ran');
   assert.equal(run.status, 0, run.stderr);
   assert.ok(existsSync(path.join(caller, 'out', 'video.mp4')));
+});
+
+const explainCopy = (edit) => {
+  const input = dir();
+  cpSync(sample('explain'), input, { recursive: true });
+  const file = path.join(input, 'storyboard.json');
+  const board = JSON.parse(readFileSync(file, 'utf8'));
+  edit(board);
+  writeFileSync(file, JSON.stringify(board));
+  return input;
+};
+
+test('the explain sample opens on the start card and closes on the end card', { skip }, async () => {
+  const manifest = await main(sample('explain'), dir());
+  assert.deepEqual([manifest.frames[0], manifest.frames.at(-1)], ['start', 'end']);
+});
+
+test('refuses document words that do not fit', { skip }, async () => {
+  const input = explainCopy((board) => { board.document.fields[0].value = 'word '.repeat(40); });
+  await assert.rejects(main(input, dir()), { name: 'RenderError', message: /overflows/ });
 });

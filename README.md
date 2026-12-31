@@ -41,14 +41,16 @@ Symlinks are refused.
 | `theme.wordmark` | Text shown as the maker's name |
 | `theme.voice` | `name`, one of `af_heart`, `am_michael`, `bf_emma`; `pitch`, a number of semitones (`0` leaves the voice as it is) |
 | `theme.tokens` | `canvas`, `textPrimary`, `textSecondary`, `accentGreen`, `accentBlue`, `accentYellow`, `ambientGreen`, `ambientBlue` (hex or `rgb()`/`rgba()`); `radiusFull` (px or %) |
-| `scenes[]` | `type` (`card` or `group`), `role` (`hook`, `ache`, `reveal`, `proof` or `close`), `headline`, `body`, `narration`. All are required; `body` and `narration` may be empty |
+| `scenes[]` | `type` (`card`, `group`, `explain` or `brand`), `role` (`hook`, `ache`, `reveal`, `proof` or `close`), `headline`, `body`, `narration`. All are required; `body` and `narration` may be empty |
 | `scenes[].diagram` | Optional, group scenes only: `pile`, `sort`, `groups` or `tags`. Draws the moving rows for that step, without the mascot |
 | `example` | Required when a scene has `diagram`: `groups` (three of `label`, `count`, `name`, `amount`), `tags` (one to three, one per group in order) and `badge`, all text |
-| `cards` | Optional: `logo`, a PNG next to `storyboard.json`, drawn in the corner, and `endLine`, the text under it on a last silent card |
+| `scenes[].illustration` | Required on explain scenes: `pile`, `capture`, `scan` or `list`. An explain scene draws one headline over that illustration, with no body line and no caption bar, so its `body` must be empty |
+| `document` | Required when there is an explain scene: `receipt` (`title`, `totalLabel`, `totalValue`), `fields` (three of `label`, `value`) and `list` (`title`, two to four `rows` of `name`, `tag`), all text. Every word the illustrations draw comes from here |
+| `cards` | Optional: `logo`, a PNG next to `storyboard.json`, drawn in the corner, and `endLine`, the text under it on a last silent card. `start: true` adds a silent 2.9 s start card: the logo scales in with the name under it, then moves into the corner. `wordmark`, a PNG, draws the name as art instead of text |
 | `chip` | Optional label; required when there is a group scene |
 | `mascot` | Optional name of a folder of mascot art inside this folder |
 
-A group scene cannot have the role `proof`. Text holding `{{` or `}}` is refused, and so is text that does not fit its box. `samples/` has three working folders; `samples/rows` uses the diagram and the cards.
+A group scene cannot have the role `proof`. A `brand` scene is a silent 1.2 s beat that shows the name; its `headline`, `body` and `narration` must be empty, and it needs `cards`. An explain scene needs `document` and `chip`. Text holding `{{` or `}}` is refused, and so is text that does not fit its box. `samples/` has four working folders; `samples/rows` uses the diagram and the cards, and `samples/explain` uses explain scenes, the start card and a brand beat.
 
 Limits, each refused with a message:
 

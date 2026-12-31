@@ -16,6 +16,12 @@ export const VIDEO = 'video.mp4';
 const PARTIAL = 'video.partial.mp4';
 const ENTRY = fileURLToPath(new URL('Root.jsx', import.meta.url));
 
+/** Width over height, read from the PNG header the storyboard check already confirmed. */
+async function pngAspect(file) {
+  const head = (await readFile(file)).subarray(16, 24);
+  return head.readUInt32BE(0) / head.readUInt32BE(4);
+}
+
 async function stage(mascot, assets, work) {
   const publicDir = path.join(work, 'public');
   await mkdir(publicDir);
@@ -26,6 +32,7 @@ async function stage(mascot, assets, work) {
     await mkdir(path.join(publicDir, 'logo'));
     await copyFile(assets.logoFile, path.join(publicDir, 'logo', 'card.png'));
   }
+  if (assets.wordmarkFile) await copyFile(assets.wordmarkFile, path.join(publicDir, 'logo', 'wordmark.png'));
   const audio = {};
   for (const [index, { file }] of Object.entries(assets.audio)) {
     audio[index] = `speech-${index}.wav`;
@@ -37,7 +44,7 @@ async function stage(mascot, assets, work) {
 async function draw(plan, mascot, assets, outDir, work) {
   const { publicDir, audio } = await stage(mascot, assets, work);
   const serveUrl = await bundle({ entryPoint: ENTRY, publicDir, outDir: path.join(work, 'bundle') });
-  const inputProps = { plan, mascot, audio };
+  const inputProps = { plan, mascot, audio, logoAspect: assets.logoFile ? await pngAspect(assets.logoFile) : 1 };
   // Unset, Remotion fetches its own headless browser.
   const options = { serveUrl, inputProps, logLevel: 'error', browserExecutable: process.env.BROWSER_EXECUTABLE || null };
   const composition = await selectComposition({ ...options, id: 'video' });
