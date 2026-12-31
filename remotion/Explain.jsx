@@ -196,10 +196,11 @@ function ListIllustration({ document, tokens }) {
   return (
     <div style={{ position: 'absolute', left: 0, top: 40, width: BOX.width, opacity: panel, transform: `translateY(${interpolate(panel, [0, 1], [40, 0])}px)`, borderRadius: 40, background: 'rgba(255,255,255,.05)', border: '2px solid rgba(255,255,255,.12)', padding: 36, boxSizing: 'border-box' }}>
       <Fit name="list title" style={{ height: 60, color: tokens.textPrimary, fontSize: 44, fontWeight: 800 }}>{title}</Fit>
-      <div style={{ position: 'relative', height: rows.length * ROW_HEIGHT, marginTop: 20 }}>
+      {/* Clipped, so the new row slides in from under the title instead of across it. */}
+      <div style={{ position: 'relative', height: rows.length * ROW_HEIGHT, marginTop: 20, overflow: 'hidden' }}>
         {rows.map((row, index) => {
           const fresh = index === 0;
-          const top = fresh ? interpolate(drop, [0, 1], [-260, 0]) : (index - 1 + drop) * ROW_HEIGHT;
+          const top = fresh ? interpolate(drop, [0, 1], [-ROW_HEIGHT, 0]) : (index - 1 + drop) * ROW_HEIGHT;
           return (
             <div key={index} style={{ position: 'absolute', left: 0, right: 0, top, height: ROW_HEIGHT - 18, opacity: fresh ? drop : 1, borderRadius: 24, background: fresh ? 'rgba(61,220,151,.10)' : 'rgba(255,255,255,.04)', border: `2px solid ${fresh ? tokens.accentGreen : 'rgba(255,255,255,.10)'}`, boxShadow: fresh ? `0 0 ${40 * glow}px ${tokens.ambientGreen}` : 'none', display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px', boxSizing: 'border-box' }}>
               <div style={{ width: 40, height: 52, flexShrink: 0, background: PAPER, clipPath: zigzag(6), opacity: 0.9 }} />
