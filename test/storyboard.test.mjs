@@ -214,6 +214,7 @@ test('refuses a bad document', async () => {
     [doc({ fields: DOCUMENT.fields.slice(1) }), /document\.fields must be a list of 3/],
     [doc({ fields: [{ label: 'Shop', value: '' }, ...DOCUMENT.fields.slice(1)] }), /fields\[0\]\.value is empty/],
     [doc({ receipt: { ...DOCUMENT.receipt, totalValue: '{{x}}' } }), /unfilled placeholder/],
+    [doc({ receipt: { title: 'Corner Shop', totalLabel: 'Total' } }), /both totalLabel and totalValue, or neither/],
     [doc({ list: { title: 'Papers', rows: DOCUMENT.list.rows.slice(1) } }), /rows must be a list of 2 to 4/],
     [doc({ list: { title: 'Papers', rows: [...DOCUMENT.list.rows, ...DOCUMENT.list.rows, ...DOCUMENT.list.rows] } }), /rows must be a list of 2 to 4/],
   ];
@@ -223,4 +224,9 @@ test('refuses a bad document', async () => {
 test('refuses bad start and wordmark card options', async () => {
   await refuses(await writeWithLogo(explainBoard({ cards: { ...CARDS, start: 'yes' } })), /cards\.start must be true or false/);
   await refuses(await writeWithLogo(explainBoard({ cards: { ...CARDS, wordmark: 'missing.png' } })), /cards\.wordmark/);
+});
+
+test('accepts a receipt with no total', async () => {
+  const story = explainBoard({ document: { ...DOCUMENT, receipt: { title: 'Corner Shop' } } });
+  assert.deepEqual(await loadStoryboard(await writeWithLogo(story)), story);
 });

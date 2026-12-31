@@ -70,7 +70,7 @@ export function Receipt({ receipt, fade = 0, tint = 0, scale = 1 }) {
         </div>
       ))}
       <div style={{ borderTop: `3px dashed ${BAR}`, opacity: ink }} />
-      {receipt ? (
+      {receipt?.totalValue ? (
         <div style={{ display: 'flex', justifyContent: 'space-between', color: INK, opacity: ink, fontSize: 30, fontWeight: 800 }}>
           <Fit name="receipt total label" style={{ height: 40, width: 120 }}>{receipt.totalLabel}</Fit>
           <Fit name="receipt total" style={{ height: 40, width: 120, textAlign: 'right' }}>{receipt.totalValue}</Fit>

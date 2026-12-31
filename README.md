@@ -45,7 +45,7 @@ Symlinks are refused.
 | `scenes[].diagram` | Optional, group scenes only: `pile`, `sort`, `groups` or `tags`. Draws the moving rows for that step, without the mascot |
 | `example` | Required when a scene has `diagram`: `groups` (three of `label`, `count`, `name`, `amount`), `tags` (one to three, one per group in order) and `badge`, all text |
 | `scenes[].illustration` | Required on explain scenes: `pile`, `capture`, `scan` or `list`. An explain scene draws one headline over that illustration, with no body line and no caption bar, so its `body` must be empty |
-| `document` | Required when there is an explain scene: `receipt` (`title`, `totalLabel`, `totalValue`), `fields` (three of `label`, `value`) and `list` (`title`, two to four `rows` of `name`, `tag`), all text. Every word the illustrations draw comes from here |
+| `document` | Required when there is an explain scene: `receipt` (`title`, and optionally both `totalLabel` and `totalValue`; without them the total line is drawn as bars), `fields` (three of `label`, `value`) and `list` (`title`, two to four `rows` of `name`, `tag`), all text. Every word the illustrations draw comes from here |
 | `cards` | Optional: `logo`, a PNG next to `storyboard.json`, drawn in the corner, and `endLine`, the text under it on a last silent card. `start: true` adds a silent 2.9 s start card: the logo scales in with the name under it, then moves into the corner. `wordmark`, a PNG, draws the name as art instead of text |
 | `chip` | Optional label; required when there is a group scene |
 | `mascot` | Optional name of a folder of mascot art inside this folder |

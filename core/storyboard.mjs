@@ -62,8 +62,13 @@ function checkExample(example) {
 
 function checkDocument(document) {
   keys(document, 'document', ['receipt', 'fields', 'list']);
-  keys(document.receipt, 'document.receipt', ['title', 'totalLabel', 'totalValue']);
-  for (const field of ['title', 'totalLabel', 'totalValue']) text(document.receipt[field], `document.receipt.${field}`);
+  // The total is optional, as a pair: without it the receipt's total line is drawn as bars, with no figure.
+  keys(document.receipt, 'document.receipt', ['title'], ['totalLabel', 'totalValue']);
+  const { receipt } = document;
+  check((receipt.totalLabel === undefined) === (receipt.totalValue === undefined), 'document.receipt needs both totalLabel and totalValue, or neither');
+  for (const field of ['title', 'totalLabel', 'totalValue']) {
+    if (field === 'title' || receipt[field] !== undefined) text(receipt[field], `document.receipt.${field}`);
+  }
   check(
     Array.isArray(document.fields) && document.fields.length === FIELD_COUNT,
     `document.fields must be a list of ${FIELD_COUNT}`,

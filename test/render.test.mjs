@@ -136,3 +136,9 @@ test('refuses document words that do not fit', { skip }, async () => {
   const input = explainCopy((board) => { board.document.fields[0].value = 'word '.repeat(40); });
   await assert.rejects(main(input, dir()), { name: 'RenderError', message: /overflows/ });
 });
+
+test('renders a receipt with no total', { skip }, async () => {
+  const input = explainCopy((board) => { board.document.receipt = { title: board.document.receipt.title }; });
+  const manifest = await main(input, dir());
+  assert.equal(manifest.frames.at(-1), 'end');
+});
